@@ -10,7 +10,7 @@ Unofficial, lightweight Linux desktop shell for [Canva](https://www.canva.com), 
 - Local launcher screen with online/offline status
 - Opens the official Canva web app
 - Tauri v2 + Rust backend
-- Bundle targets configured for DEB, RPM, and AppImage
+- Bundle targets configured for DEB and RPM
 - Minimal Tauri capability permissions
 
 ## Not yet implemented
@@ -63,7 +63,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - [ ] System tray
 - [ ] Download/export folder handling
 - [ ] Multi-window support
-- [ ] Flatpak packaging
+- [ ] AppImage and Flatpak packaging
 - [ ] Signed releases and auto-update
 
 ## License
