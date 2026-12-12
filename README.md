@@ -64,7 +64,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - [x] v0.2: Download/export folder handling
 - [x] v0.3: Multi-window support
 - [x] v0.3: AppImage and Flatpak packaging
-- [ ] v1.0: Signed releases and auto-update
+- [x] v1.0: Signed releases and auto-update
 
 ## License
 
@@ -114,3 +114,10 @@ sudo dnf install ./Canva\ Linux-0.1.0-1.x86_64.rpm
 - Ctrl+N opens additional Canva windows
 - AppImage bundle target
 - Flatpak manifest in `packaging/flatpak/`
+
+## v1.0
+
+- Signed updater artifacts
+- Auto-update endpoint: GitHub Releases `latest.json`
+- Check for Updates menu item
+- Signing private key must be stored as GitHub Actions secret `TAURI_SIGNING_PRIVATE_KEY`; never commit it
