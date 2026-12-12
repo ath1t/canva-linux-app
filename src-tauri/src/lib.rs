@@ -15,13 +15,15 @@ fn download_dir() -> PathBuf {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
+            let update_item = MenuItemBuilder::with_id("check-updates", "Check for Updates").build(app)?;
             let new_item = MenuItemBuilder::with_id("new-window", "New Window").accelerator("CmdOrCtrl+N").build(app)?;
             let open_item = MenuItemBuilder::with_id("open-canva", "Open Canva").accelerator("CmdOrCtrl+O").build(app)?;
             let reload_item = MenuItemBuilder::with_id("reload", "Reload").accelerator("CmdOrCtrl+R").build(app)?;
             let downloads_item = MenuItemBuilder::with_id("downloads", "Open Downloads Folder").accelerator("CmdOrCtrl+D").build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "Quit").accelerator("CmdOrCtrl+Q").build(app)?;
-            let menu = MenuBuilder::new(app).items(&[&new_item, &open_item, &reload_item, &downloads_item, &quit_item]).build()?;
+            let menu = MenuBuilder::new(app).items(&[&new_item, &open_item, &reload_item, &downloads_item, &update_item, &quit_item]).build()?;
 
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Canva Linux")
@@ -42,7 +44,7 @@ pub fn run() {
                 .build()?;
             let _ = window.set_focus();
 
-            let tray_menu = MenuBuilder::new(app).items(&[&new_item, &open_item, &downloads_item, &quit_item]).build()?;
+            let tray_menu = MenuBuilder::new(app).items(&[&new_item, &open_item, &downloads_item, &update_item, &quit_item]).build()?;
             let _tray = TrayIconBuilder::new()
                 .menu(&tray_menu)
                 .tooltip("Canva Linux")
@@ -58,6 +60,17 @@ pub fn run() {
 fn handle_menu(app: &tauri::AppHandle, id: &str) {
     match id {
         "quit" => app.exit(0),
+        "check-updates" => {
+            let handle = app.clone();
+            tauri::async_runtime::spawn(async move {
+                use tauri_plugin_updater::UpdaterExt;
+                if let Ok(updater) = handle.updater() {
+                    if let Ok(Some(update)) = updater.check().await {
+                        let _ = update.download_and_install(|_, _| {}, || {}).await;
+                    }
+                }
+            });
+        }
         "downloads" => {
             let dir = download_dir();
             let _ = std::fs::create_dir_all(&dir);
