@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Canva Linux
+Comment=Unofficial Canva desktop shell for Linux
+Exec=canva-linux-app
+Icon=io.github.ath1t.canva-linux
+Categories=Graphics;Design;
+Terminal=false
