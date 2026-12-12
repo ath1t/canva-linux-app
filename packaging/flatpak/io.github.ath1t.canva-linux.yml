@@ -1,0 +1,26 @@
+app-id: io.github.ath1t.canva-linux
+runtime: org.gnome.Platform
+runtime-version: "47"
+sdk: org.gnome.Sdk
+command: canva-linux-app
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=xdg-download/Canva:create
+modules:
+  - name: canva-linux-app
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 canva-linux-app /app/bin/canva-linux-app
+      - install -Dm644 io.github.ath1t.canva-linux.desktop /app/share/applications/io.github.ath1t.canva-linux.desktop
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/io.github.ath1t.canva-linux.png
+    sources:
+      - type: file
+        path: canva-linux-app
+      - type: file
+        path: io.github.ath1t.canva-linux.desktop
+      - type: file
+        path: icon.png

@@ -62,8 +62,8 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - [x] v0.2: Native menus and keyboard shortcuts
 - [x] v0.2: System tray
 - [x] v0.2: Download/export folder handling
-- [ ] v0.3: Multi-window support
-- [ ] v0.3: AppImage and Flatpak packaging
+- [x] v0.3: Multi-window support
+- [x] v0.3: AppImage and Flatpak packaging
 - [ ] v1.0: Signed releases and auto-update
 
 ## License
@@ -108,3 +108,9 @@ sudo dnf install ./Canva\ Linux-0.1.0-1.x86_64.rpm
 - Native menu with Ctrl+O open Canva, Ctrl+R reload, Ctrl+D downloads folder, Ctrl+Q quit
 - System tray menu
 - Downloads saved to `~/Downloads/Canva/`
+
+## v0.3
+
+- Ctrl+N opens additional Canva windows
+- AppImage bundle target
+- Flatpak manifest in `packaging/flatpak/`

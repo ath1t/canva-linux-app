@@ -1,4 +1,5 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, sync::atomic::{AtomicUsize, Ordering}};
+static WINDOW_COUNTER: AtomicUsize = AtomicUsize::new(1);
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::TrayIconBuilder,
@@ -15,11 +16,12 @@ fn download_dir() -> PathBuf {
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
+            let new_item = MenuItemBuilder::with_id("new-window", "New Window").accelerator("CmdOrCtrl+N").build(app)?;
             let open_item = MenuItemBuilder::with_id("open-canva", "Open Canva").accelerator("CmdOrCtrl+O").build(app)?;
             let reload_item = MenuItemBuilder::with_id("reload", "Reload").accelerator("CmdOrCtrl+R").build(app)?;
             let downloads_item = MenuItemBuilder::with_id("downloads", "Open Downloads Folder").accelerator("CmdOrCtrl+D").build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "Quit").accelerator("CmdOrCtrl+Q").build(app)?;
-            let menu = MenuBuilder::new(app).items(&[&open_item, &reload_item, &downloads_item, &quit_item]).build()?;
+            let menu = MenuBuilder::new(app).items(&[&new_item, &open_item, &reload_item, &downloads_item, &quit_item]).build()?;
 
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Canva Linux")
@@ -40,7 +42,7 @@ pub fn run() {
                 .build()?;
             let _ = window.set_focus();
 
-            let tray_menu = MenuBuilder::new(app).items(&[&open_item, &downloads_item, &quit_item]).build()?;
+            let tray_menu = MenuBuilder::new(app).items(&[&new_item, &open_item, &downloads_item, &quit_item]).build()?;
             let _tray = TrayIconBuilder::new()
                 .menu(&tray_menu)
                 .tooltip("Canva Linux")
@@ -60,6 +62,14 @@ fn handle_menu(app: &tauri::AppHandle, id: &str) {
             let dir = download_dir();
             let _ = std::fs::create_dir_all(&dir);
             let _ = std::process::Command::new("xdg-open").arg(dir).spawn();
+        }
+        "new-window" => {
+            let id = WINDOW_COUNTER.fetch_add(1, Ordering::SeqCst);
+            let _ = WebviewWindowBuilder::new(app, format!("window-{id}"), WebviewUrl::External("https://www.canva.com/".parse().unwrap()))
+                .title("Canva Linux")
+                .inner_size(1280.0, 820.0)
+                .min_inner_size(900.0, 600.0)
+                .build();
         }
         "open-canva" => {
             if let Some(window) = app.get_webview_window("main") {
