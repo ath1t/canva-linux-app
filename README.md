@@ -59,13 +59,52 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - [x] Tauri app shell
 - [x] Official Canva web launch
 - [x] Online/offline launcher status
-- [ ] Native menus and keyboard shortcuts
-- [ ] System tray
-- [ ] Download/export folder handling
-- [ ] Multi-window support
-- [ ] AppImage and Flatpak packaging
-- [ ] Signed releases and auto-update
+- [x] v0.2: Native menus and keyboard shortcuts
+- [x] v0.2: System tray
+- [x] v0.2: Download/export folder handling
+- [ ] v0.3: Multi-window support
+- [ ] v0.3: AppImage and Flatpak packaging
+- [ ] v1.0: Signed releases and auto-update
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Release v0.1.0
+
+First public MVP release.
+
+### Included
+
+- Tauri v2 desktop shell for Linux
+- Local launcher with online/offline status
+- Opens official Canva web app for sign-in and editing
+- DEB package for Debian/Ubuntu
+- RPM package for Fedora/RHEL
+- Minimal Tauri permissions and CSP
+
+### Install
+
+Debian/Ubuntu:
+
+```bash
+sudo apt install ./Canva\ Linux_0.1.0_amd64.deb
+```
+
+Fedora/RHEL:
+
+```bash
+sudo dnf install ./Canva\ Linux-0.1.0-1.x86_64.rpm
+```
+
+### Known limitations
+
+- Unofficial shell; not affiliated with Canva Pty Ltd
+- Internet connection required for Canva editing
+- No offline editing, tray, global shortcuts, auto-update, AppImage, Flatpak, or Snap yet
+
+## v0.2
+
+- Native menu with Ctrl+O open Canva, Ctrl+R reload, Ctrl+D downloads folder, Ctrl+Q quit
+- System tray menu
+- Downloads saved to `~/Downloads/Canva/`

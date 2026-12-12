@@ -1,18 +1,78 @@
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use std::path::PathBuf;
+use tauri::{
+    menu::{MenuBuilder, MenuItemBuilder},
+    tray::TrayIconBuilder,
+    webview::DownloadEvent,
+    Manager, WebviewUrl, WebviewWindowBuilder,
+};
+
+fn download_dir() -> PathBuf {
+    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+    home.join("Downloads").join("Canva")
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
+            let open_item = MenuItemBuilder::with_id("open-canva", "Open Canva").accelerator("CmdOrCtrl+O").build(app)?;
+            let reload_item = MenuItemBuilder::with_id("reload", "Reload").accelerator("CmdOrCtrl+R").build(app)?;
+            let downloads_item = MenuItemBuilder::with_id("downloads", "Open Downloads Folder").accelerator("CmdOrCtrl+D").build(app)?;
+            let quit_item = MenuItemBuilder::with_id("quit", "Quit").accelerator("CmdOrCtrl+Q").build(app)?;
+            let menu = MenuBuilder::new(app).items(&[&open_item, &reload_item, &downloads_item, &quit_item]).build()?;
+
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Canva Linux")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(900.0, 600.0)
                 .resizable(true)
+                .menu(menu)
+                .on_download(|_webview, event| {
+                    if let DownloadEvent::Requested { destination, .. } = event {
+                        let dir = download_dir();
+                        let _ = std::fs::create_dir_all(&dir);
+                        if let Some(name) = destination.file_name() {
+                            *destination = dir.join(name);
+                        }
+                    }
+                    true
+                })
                 .build()?;
             let _ = window.set_focus();
+
+            let tray_menu = MenuBuilder::new(app).items(&[&open_item, &downloads_item, &quit_item]).build()?;
+            let _tray = TrayIconBuilder::new()
+                .menu(&tray_menu)
+                .tooltip("Canva Linux")
+                .on_menu_event(|app, event| handle_menu(app, event.id().as_ref()))
+                .build(app)?;
             Ok(())
         })
+        .on_menu_event(|app, event| handle_menu(app, event.id().as_ref()))
         .run(tauri::generate_context!())
         .expect("error while running Canva Linux");
+}
+
+fn handle_menu(app: &tauri::AppHandle, id: &str) {
+    match id {
+        "quit" => app.exit(0),
+        "downloads" => {
+            let dir = download_dir();
+            let _ = std::fs::create_dir_all(&dir);
+            let _ = std::process::Command::new("xdg-open").arg(dir).spawn();
+        }
+        "open-canva" => {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.set_focus();
+                let _ = window.eval("window.location.href='https://www.canva.com/'");
+            }
+        }
+        "reload" => {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.eval("window.location.reload()");
+            }
+        }
+        _ => {}
+    }
 }
