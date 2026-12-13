@@ -121,3 +121,7 @@ sudo dnf install ./Canva\ Linux-0.1.0-1.x86_64.rpm
 - Auto-update endpoint: GitHub Releases `latest.json`
 - Check for Updates menu item
 - Signing private key must be stored as GitHub Actions secret `TAURI_SIGNING_PRIVATE_KEY`; never commit it
+
+## v1.0.1 updater key rotation
+
+The v1.0.0 updater private key was lost before it was backed up. v1.0.1 rotates to a new updater public key. Installed v1.0.0 builds cannot auto-update to v1.0.1 and must install v1.0.1 manually once; later signed updates use the new key. Keep `TAURI_SIGNING_PRIVATE_KEY` backed up securely and never commit it.

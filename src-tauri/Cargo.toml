@@ -1,6 +1,6 @@
 [package]
 name = "canva-linux-app"
-version = "1.0.0"
+version = "1.0.1"
 description = "Unofficial Canva desktop shell for Linux"
 authors = ["ath1t"]
 edition = "2021"

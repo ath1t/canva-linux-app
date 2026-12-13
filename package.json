@@ -1,1 +1,14 @@
-{"name":"canva-linux-app","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"tauri dev","build":"tauri build","check":"node --check src/main.js && node -e \"JSON.parse(require('fs').readFileSync('src-tauri/tauri.conf.json'));JSON.parse(require('fs').readFileSync('src-tauri/capabilities/default.json'));console.log('config ok')\""},"devDependencies":{"@tauri-apps/cli":"^2.0.0"}}
+{
+  "name": "canva-linux-app",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "check": "node --check src/main.js && node -e \"JSON.parse(require('fs').readFileSync('src-tauri/tauri.conf.json'));JSON.parse(require('fs').readFileSync('src-tauri/capabilities/default.json'));console.log('config ok')\""
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
