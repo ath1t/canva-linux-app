@@ -16,6 +16,7 @@ fn download_dir() -> PathBuf {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().with_shortcuts(["CmdOrCtrl+Shift+C"]).expect("shortcut").with_handler(|app, _shortcut, event| { if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed { handle_menu(app, "open-canva"); } }).build())
         .setup(|app| {
             let update_item = MenuItemBuilder::with_id("check-updates", "Check for Updates").build(app)?;
             let new_item = MenuItemBuilder::with_id("new-window", "New Window").accelerator("CmdOrCtrl+N").build(app)?;
