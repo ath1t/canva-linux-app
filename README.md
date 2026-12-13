@@ -138,4 +138,4 @@ The v1.0.0 updater private key was lost before it was backed up. v1.0.1 rotates 
 
 **v1.1.0:** https://github.com/ath1t/canva-linux-app/releases/tag/v1.1.0
 
-Includes native file associations, system tray/global shortcut (Ctrl+Shift+C), offline local queue, signed auto-updates, Flatpak/Snap packaging metadata, and Canva API/OAuth scaffold. v1.0.0 users must install v1.0.1 or later manually once due to updater key rotation.
+Includes native file associations, system tray/global shortcut (Ctrl+Shift+C), signed auto-updates, and Flatpak/Snap packaging metadata. Offline support is a local queue only; Canva design editing requires Canva online. Canva API/OAuth is scaffold/documentation only until Canva Connect credentials and approved scopes are provided. v1.0.0 users must install v1.0.1 or later manually once due to updater key rotation.
