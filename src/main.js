@@ -8,3 +8,5 @@ window.addEventListener('online',update);window.addEventListener('offline',updat
 
 document.querySelector('#oauth').addEventListener('click',async()=>{try{await startOAuth()}catch(e){status.textContent=e.message}});
 const q=new URLSearchParams(location.search);if(q.get('code')){exchangeCode(q.get('code'),q.get('state')).then(()=>status.textContent='Canva API connected.').catch(e=>status.textContent=e.message)}
+
+document.querySelector('#saveCfg').addEventListener('click',()=>{localStorage.setItem('canva-client-id',document.querySelector('#clientId').value.trim());localStorage.setItem('canva-worker-url',document.querySelector('#workerUrl').value.trim().replace(/\/$/,''));status.textContent='OAuth config saved.'});
