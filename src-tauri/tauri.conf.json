@@ -9,8 +9,9 @@
   "app": {
     "windows": [],
     "security": {
-      "csp": "default-src 'self' https://www.canva.com https://*.canva.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'"
-    }
+      "csp": "default-src 'self' https://www.canva.com https://*.canva.com; connect-src 'self' https://*.workers.dev https://api.canva.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    },
+    "withGlobalTauri": true
   },
   "bundle": {
     "active": true,
