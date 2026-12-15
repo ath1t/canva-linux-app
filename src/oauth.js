@@ -15,12 +15,7 @@ export async function startOAuth(){
 }
 export async function exchangeCode(code,state){
   if(state!==sessionStorage.getItem('oauth-state')) throw new Error('state mismatch');
-  const r=await fetch('https://api.canva.com/rest/v1/oauth/token',{method:'POST',
-    headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body:new URLSearchParams({grant_type:'authorization_code',code,
-      code_verifier:sessionStorage.getItem('oauth-verifier'),
-      client_id:localStorage.getItem('canva-client-id'),
-      redirect_uri:'canva-linux://oauth/callback'})});
+  const worker=localStorage.getItem('canva-worker-url');if(!worker)throw new Error('Set Worker URL first');const r=await fetch(worker+'/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,code_verifier:sessionStorage.getItem('oauth-verifier')})});
   if(!r.ok) throw new Error('token exchange '+r.status);
   const t=await r.json(); // store in OS keyring via Tauri command, never localStorage
   await window.__TAURI__?.core.invoke('store_token',{token:t.access_token});

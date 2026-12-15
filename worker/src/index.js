@@ -1,5 +1,7 @@
 export default {
   async fetch(req, env) {
+    const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'POST,GET,OPTIONS'};
+    if(req.method==='OPTIONS')return new Response(null,{headers:cors});
     const url = new URL(req.url);
     if (url.pathname === '/health') return Response.json({ok:true});
     if (req.method !== 'POST') return new Response('method', {status:405});
@@ -18,6 +20,6 @@ export default {
       headers:{'Content-Type':'application/x-www-form-urlencoded', Authorization:`Basic ${auth}`},
       body:new URLSearchParams(params)
     });
-    return new Response(await r.text(), {status:r.status, headers:{'Content-Type':'application/json'}});
+    return new Response(await r.text(), {status:r.status, headers:{'Content-Type':'application/json',...cors}});
   }
 };
