@@ -49,6 +49,13 @@
       "endpoints": [
         "https://github.com/ath1t/canva-linux-app/releases/latest/download/latest.json"
       ]
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "canva-linux"
+        ]
+      }
     }
   }
 }
