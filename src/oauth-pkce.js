@@ -1,0 +1,1 @@
+export async function pkce(){const v=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));const c=btoa(String.fromCharCode(...new Uint8Array(d))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');return{verifier:v,challenge:c,state:crypto.randomUUID()}}
