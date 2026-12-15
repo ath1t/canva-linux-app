@@ -4,7 +4,7 @@ use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::TrayIconBuilder,
     webview::DownloadEvent,
-    Manager, WebviewUrl, WebviewWindowBuilder,
+    Emitter, Manager, WebviewUrl, WebviewWindowBuilder,
 };
 
 fn download_dir() -> PathBuf {
@@ -27,9 +27,11 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![store_token])
+        .plugin(tauri_plugin_single_instance::init(|_app,_argv,_cwd|{}))
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().with_shortcuts(["CmdOrCtrl+Shift+C"]).expect("shortcut").with_handler(|app, _shortcut, event| { if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed { handle_menu(app, "open-canva"); } }).build())
         .setup(|app| {
+            { use tauri_plugin_deep_link::DeepLinkExt; let h=app.handle().clone(); app.deep_link().on_open_url(move |e| { for u in e.urls() { let _=h.emit("oauth-callback", u.to_string()); } }); }
             let update_item = MenuItemBuilder::with_id("check-updates", "Check for Updates").build(app)?;
             let new_item = MenuItemBuilder::with_id("new-window", "New Window").accelerator("CmdOrCtrl+N").build(app)?;
             let open_item = MenuItemBuilder::with_id("open-canva", "Open Canva").accelerator("CmdOrCtrl+O").build(app)?;
