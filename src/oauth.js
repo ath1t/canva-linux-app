@@ -11,7 +11,7 @@ export async function startOAuth(){
   u.searchParams.set('scope','design:content:read design:meta:read profile:read');
   u.searchParams.set('response_type','code');u.searchParams.set('client_id',clientId);
   u.searchParams.set('state',state);u.searchParams.set('redirect_uri','canva-linux://oauth/callback');
-  window.location.href=u.toString();
+  await window.__TAURI__?.opener.openUrl(u.toString()); // system browser, keep verifier/listener alive
 }
 export async function exchangeCode(code,state){
   if(state!==sessionStorage.getItem('oauth-state')) throw new Error('state mismatch');

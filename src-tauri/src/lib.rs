@@ -29,6 +29,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![store_token])
         .plugin(tauri_plugin_single_instance::init(|_app,_argv,_cwd|{}))
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().with_shortcuts(["CmdOrCtrl+Shift+C"]).expect("shortcut").with_handler(|app, _shortcut, event| { if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed { handle_menu(app, "open-canva"); } }).build())
         .setup(|app| {
             { use tauri_plugin_deep_link::DeepLinkExt; let h=app.handle().clone(); app.deep_link().on_open_url(move |e| { for u in e.urls() { let _=h.emit("oauth-callback", u.to_string()); } }); }
