@@ -1,0 +1,4 @@
+name = "canva-linux-oauth"
+main = "src/index.js"
+compatibility_date = "2026-12-15"
+# Secrets: wrangler secret put CANVA_CLIENT_ID / CANVA_CLIENT_SECRET
