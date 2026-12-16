@@ -10,17 +10,14 @@ Unofficial, lightweight Linux desktop shell for [Canva](https://www.canva.com), 
 - Local launcher screen with online/offline status
 - Opens the official Canva web app
 - Tauri v2 + Rust backend
-- Bundle targets configured for DEB and RPM
-- Minimal Tauri capability permissions
+- Bundle targets configured for DEB, RPM, and AppImage
+- Scoped Tauri capability permissions (note: `withGlobalTauri` is enabled, so the main webview exposes the Tauri API)
 
 ## Not yet implemented
 
-- Native file association
-- System tray and global shortcuts
-- Offline editing or background sync
-- Canva API/OAuth integration
-- Auto-updates
-- Flatpak/Snap publication
+- Offline editing or background sync (offline support is a local queue only)
+- Flatpak/Snap publication (packaging metadata exists; not submitted)
+- Live Canva API/OAuth login (code exists; needs Canva Connect credentials, a deployed token Worker, and a real login test — see `docs/OAUTH.md`)
 
 ## Prerequisites
 
@@ -130,12 +127,12 @@ The v1.0.0 updater private key was lost before it was backed up. v1.0.1 rotates 
 - Native file associations for canva/png/jpg/jpeg/svg/pdf
 - System tray plus global shortcut Ctrl+Shift+C to open Canva
 - Offline local queue page (`src/offline.html`); Canva design editing still requires Canva online
-- Canva API/OAuth scaffold documented in `docs/OAUTH.md` (requires Canva Connect credentials)
+- Canva API/OAuth code + token Worker (not yet usable end-to-end; see `docs/OAUTH.md`)
 - Auto-updates via signed `latest.json`
 - Flatpak manifest and Snap packaging metadata
 
-## Latest release
+## Unreleased (v1.2.0 in progress)
 
-**v1.2.0 (unreleased):** https://github.com/ath1t/canva-linux-app/releases/tag/v1.2.0 (unreleased)
+Version is bumped to 1.2.0 in the manifests, but no v1.2.0 release or AppImage has been published yet.
 
-Includes native file associations, system tray/global shortcut (Ctrl+Shift+C), signed auto-updates, and Flatpak/Snap packaging metadata. Offline support is a local queue only; Canva design editing requires Canva online. Canva API/OAuth is scaffold/documentation only until Canva Connect credentials and approved scopes are provided. v1.0.0 users must install v1.0.1 or later manually once due to updater key rotation.
+Includes native file associations, system tray/global shortcut (Ctrl+Shift+C), signed auto-updates, and Flatpak/Snap packaging metadata. Offline support is a local queue only; Canva design editing requires Canva online. Canva API/OAuth code exists but is not yet usable end-to-end (credentials, Worker deploy, and a real login test are still pending; see `docs/OAUTH.md`). v1.0.0 users must install v1.0.1 or later manually once due to updater key rotation.

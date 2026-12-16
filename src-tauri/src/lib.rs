@@ -15,11 +15,33 @@ fn download_dir() -> PathBuf {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 #[tauri::command]
 fn store_token(app: tauri::AppHandle, token: String) -> Result<(), String> {
+    if token.is_empty() || token.len() > 8192 {
+        return Err("invalid token".into());
+    }
     let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join("oauth-token");
+    // Create with 0600 from the start (no umask window), and fail loudly
+    // if permissions cannot be tightened. Not an OS keyring yet.
+    #[cfg(unix)]
+    {
+        use std::io::Write;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))
+            .map_err(|e| e.to_string())?;
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(&path)
+            .map_err(|e| e.to_string())?;
+        f.write_all(token.as_bytes()).map_err(|e| e.to_string())?;
+        f.set_permissions(std::fs::Permissions::from_mode(0o600))
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(unix))]
     std::fs::write(&path, token).map_err(|e| e.to_string())?;
-    #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)); }
     Ok(())
 }
 
@@ -29,6 +51,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![store_token])
         .plugin(tauri_plugin_single_instance::init(|_app,_argv,_cwd|{}))
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().with_shortcuts(["CmdOrCtrl+Shift+C"]).expect("shortcut").with_handler(|app, _shortcut, event| { if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed { handle_menu(app, "open-canva"); } }).build())
         .setup(|app| {
             { use tauri_plugin_deep_link::DeepLinkExt; let h=app.handle().clone(); app.deep_link().on_open_url(move |e| { for u in e.urls() { let _=h.emit("oauth-callback", u.to_string()); } }); }
